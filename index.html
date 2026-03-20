@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Eid Greeting</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&family=Poppins:wght@300;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-glow: #00ff87;
+            --accent-gold: #ffd700;
+            --glass-white: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 🎆 Fireworks Canvas - FRONT */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 450px;
+            margin: 40px auto;
+            padding: 30px 20px;
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero-img {
+            width: 100%;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .greeting-card {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-weight: 500;
+            color: #f0f0f0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .highlight {
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-gold);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ffd700, #ff8c00);
+            color: #000;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        #result-display {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--accent-gold);
+            border-radius: 15px;
+            animation: zoomIn 0.5s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .wa-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .music-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10000;
+            background: rgba(0,0,0,0.5);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            cursor: pointer;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            z-index: 10;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+        }
+    </style>
+</head>
+<body onclick="autoPlayMusic()">
+
+    <!-- Fireworks on top -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div class="music-toggle" onclick="toggleMusic(event)">
+        <i id="music-icon" class="fas fa-pause" style="display: none;"></i>
+        <i id="music-icon-play" class="fas fa-music"></i>
+    </div>
+    <audio id="bg-audio" src="song.mp3" loop autoplay></audio>
+
+    <div class="container">
+        <img src="eid.gif" alt="Eid Mubarak" class="hero-img">
+
+        <div class="greeting-card">
+            ✨ 🌿|| (✷‿✷)||🌿<br>
+            “আমার জীবনের সবচেয়ে প্রিয় মানুষগুলোকে জানাই <span class="highlight">ঈদ মোবারক!</span> আপনারা সবাই ভালো থাকুন, সুস্থ থাকুন। পরিবারের সবাইকে, আত্মীয়-স্বজন এবং বন্ধুবান্ধব দেরকে জানাই ঈদুল ফিতরতের শুভেচ্ছা। সবারকে নিয়ে ঈদ হয়ে উঠুক আনন্দময়। ঈদ মোবারক!🌟”<br>
+            🌿|| (✷‿✷)||🌿 ✨
+        </div>
+
+        <input type="text" id="nameInput" placeholder="আপনার সুন্দর নামটি লিখুন..." maxlength="25">
+        
+        <button class="btn-main" onclick="generateWish()">Generate Eid Wish ✨</button>
+
+        <div id="result-display">
+            <h2 id="wish-output" style="color: var(--accent-gold); margin-bottom: 10px;"></h2>
+            <p>আপনার ঈদ হোক আনন্দময় ও উৎসবমুখর!</p>
+        </div>
+
+        <a href="#" id="wa-share" class="wa-btn" target="_blank">
+            <i class="fab fa-whatsapp"></i> WhatsApp-এ শেয়ার করুন
+        </a>
+    </div>
+
+    <footer>
+        <p>Created by <span style="color:var(--accent-gold)">[মুহাম্মদ ইখলাস]</span></p>
+    </footer>
+
+    <script>
+        const audio = document.getElementById('bg-audio');
+        const iconPause = document.getElementById('music-icon');
+        const iconPlay = document.getElementById('music-icon-play');
+        let isPlaying = false;
+
+        // Auto play on first click anywhere
+        function autoPlayMusic() {
+            if (!isPlaying) {
+                playAudio();
+            }
+        }
+
+        function playAudio() {
+            audio.play().then(() => {
+                isPlaying = true;
+                iconPause.style.display = 'inline-block';
+                iconPlay.style.display = 'none';
+            }).catch(e => console.log("Audio waiting for user interaction"));
+        }
+
+        function toggleMusic(event) {
+            event.stopPropagation(); // Prevents body click from triggering
+            if (isPlaying) {
+                audio.pause();
+                iconPause.style.display = 'none';
+                iconPlay.style.display = 'inline-block';
+            } else {
+                playAudio();
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function generateWish() {
+            const name = document.getElementById('nameInput').value;
+            if(!name) { alert("নাম লিখুন!"); return; }
+
+            document.getElementById('wish-output').innerText = `Eid Mubarak from ${name}! 🎉`;
+            document.getElementById('result-display').style.display = 'block';
+            
+            const waBtn = document.getElementById('wa-share');
+            const msg = `🌙 *Eid Mubarak!* 🌙\n\n${name} আপনাকে স্পেশাল ঈদের শুভেচ্ছা পাঠিয়েছে। দেখতে নিচের লিঙ্কে ক্লিক করুন:\n\n👉 ${window.location.href}`;
+            waBtn.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            waBtn.style.display = 'flex';
+
+            for(let i=0; i<8; i++) {
+                setTimeout(() => createFirework(Math.random()*canvas.width, Math.random()*canvas.height), i*200);
+            }
+            
+            if(!isPlaying) playAudio();
+        }
+
+        // --- FIREWORKS SYSTEM ---
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.radius = Math.random() * 2 + 1;
+                this.velocity = { x: (Math.random()-0.5)*12, y: (Math.random()-0.5)*12 };
+                this.alpha = 1;
+                this.decay = Math.random() * 0.01 + 0.01;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.velocity.y += 0.1;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#00ff87', '#60efff', '#ffd700', '#ff0055', '#ffffff', '#ff8c00'];
+            const color = colors[Math.floor(Math.random()*colors.length)];
+            for(let i=0; i<40; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                if(p.alpha > 0) { p.update(); p.draw(); }
+                else particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        setInterval(() => {
+            createFirework(Math.random()*canvas.width, Math.random()*canvas.height*0.7);
+        }, 1200);
+
+        animate();
+    </script>
+</body>
+</html>
